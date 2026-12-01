@@ -59,7 +59,6 @@ jobs:
           uv run python tools/red_thread_edu_check.py --strict
           uv run python tools/ledger_coverage_check.py --strict
           uv run python tools/benchmark_provenance_check.py --strict
-          uv run python tools/maintenance_check.py
           uv run python labs/verify_labs.py --fast
 
       - name: Build glossary, 4-format release, KIT, slides & trial pack
@@ -76,3 +75,33 @@ jobs:
 
       - name: Run full pytest suite
         run: uv run pytest -v
+
+  maintenance:
+    name: External freshness & cadence maintenance check
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen --dev
+
+      - name: Run external version freshness check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          uv run python tools/maintenance_check.py
