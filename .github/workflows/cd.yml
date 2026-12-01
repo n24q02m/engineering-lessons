@@ -53,6 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install system libs for PDF & labs
         run: |
@@ -64,15 +65,21 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.13"
+          enable-cache: false
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: latest
 
+      - name: Set up Socket Firewall
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
+
       - name: Install dependencies & build distributions
         run: |
-          uv sync --frozen --dev
-          bun install --cwd site --frozen-lockfile
+          sfw uv sync --frozen --dev
+          sfw bun install --cwd site --frozen-lockfile
           bun run --cwd site build
           uv run python tools/package_release.py
           uv run python kit/make_kit.py
@@ -82,7 +89,7 @@ jobs:
 
       - name: Run better-semantic-release
         id: rel
-        uses: n24q02m/better-semantic-release@a73de1a9b877fead3dcb0d5eca6b33bb4fe7d3b5 # v1.14.1
+        uses: n24q02m/better-semantic-release@d41a1f201db5de6a912f20291806a56ff6e3ec42 # v1.15.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prerelease: ${{ inputs.release_type == 'beta' }}
@@ -109,9 +116,14 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Set up Socket Firewall
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
+
       - name: Install site dependencies & build
         run: |
-          bun install --cwd site --frozen-lockfile
+          sfw bun install --cwd site --frozen-lockfile
           bun run --cwd site build
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
