@@ -19,6 +19,7 @@ dev = [
 
 [tool.semantic_release]
 allow_zero_version = true
+build_command = "uv lock --offline"
 tag_format = "v{version}"
 version_toml = ["pyproject.toml:project.version"]
 

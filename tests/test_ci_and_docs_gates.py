@@ -30,11 +30,14 @@ def _normalized_text(relative_path):
 
 def _ci_commands(text):
     prefixes = ("uv run python", "uv sync", "bun install", "bun run")
-    return [
-        line.strip()
-        for line in text.splitlines()
-        if line.strip().startswith(prefixes)
-    ]
+    commands = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("sfw "):
+            stripped = stripped[4:].strip()
+        if stripped.startswith(prefixes):
+            commands.append(stripped)
+    return commands
 
 
 def _yaml_value(line, key):
