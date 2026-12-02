@@ -60,7 +60,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           uv run python tools/edu_order_check.py --quiet
-          uv run python tools/red_thread_check.py --with-src
+          sfw uv run python tools/red_thread_check.py --with-src
           uv run python tools/red_thread_edu_check.py --strict
           uv run python tools/ledger_coverage_check.py --strict
           uv run python tools/benchmark_provenance_check.py --strict

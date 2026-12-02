@@ -19,7 +19,7 @@ dev = [
 
 [tool.semantic_release]
 allow_zero_version = true
-build_command = "uv lock --offline"
+build_command = "uv lock --offline && git add uv.lock"
 tag_format = "v{version}"
 version_toml = ["pyproject.toml:project.version"]
 
