@@ -90,7 +90,7 @@ jobs:
 
       - name: Run better-semantic-release
         id: rel
-        uses: n24q02m/better-semantic-release@d41a1f201db5de6a912f20291806a56ff6e3ec42 # v1.15.0
+        uses: n24q02m/better-semantic-release@94a148d7ec3a20b957f228eaf53c186d61e3c4a3 # v1.16.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prerelease: ${{ inputs.release_type == 'beta' }}
